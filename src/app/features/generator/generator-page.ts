@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 
 import type { JwtClaimValue } from '@models/jwt';
 import { JwtWorkspaceService } from '@services/jwt-workspace.service';
+import { ToastService } from '@services/toast.service';
 import { CollapsibleSectionComponent } from '@shared/ui/collapsible-section.component';
 import { IconButtonComponent } from '@shared/ui/icon-button.component';
 import { JsonViewerComponent } from '@shared/ui/json-viewer.component';
@@ -311,6 +312,7 @@ export class GeneratorPage {
 
   private readonly router = inject(Router);
   private readonly workspace = inject(JwtWorkspaceService);
+  private readonly toast = inject(ToastService);
 
   protected readonly selectedPresetId = signal<string>(JWT_PRESETS[0].id);
   protected readonly algorithm = signal<GeneratorAlgorithm>('HS256');
@@ -407,9 +409,10 @@ export class GeneratorPage {
       if (result.secret) {
         this.secret.set(result.secret);
       }
+      this.toast.show('Token generated');
     } catch (error) {
       this.result.set(null);
-      console.error('Token generation failed', error);
+      this.toast.show(error instanceof Error ? error.message : 'Token generation failed.', 'error');
     } finally {
       this.generating.set(false);
     }
@@ -417,6 +420,7 @@ export class GeneratorPage {
 
   protected openInInspector(token: string): void {
     this.workspace.setInput(token);
+    this.toast.show('Loaded into inspector', 'info');
     void this.router.navigate(['/']);
   }
 
@@ -432,9 +436,11 @@ export class GeneratorPage {
     try {
       await navigator.clipboard.writeText(value);
     } catch {
+      this.toast.show('Could not copy to clipboard.', 'error');
       return;
     }
     this.copyState.set(kind);
+    this.toast.show(kind === 'token' ? 'Token copied' : 'Secret copied');
     if (this.copyResetHandle !== null) {
       clearTimeout(this.copyResetHandle);
     }

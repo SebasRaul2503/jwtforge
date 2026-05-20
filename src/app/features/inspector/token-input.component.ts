@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   computed,
   inject,
@@ -9,6 +10,7 @@ import {
 } from '@angular/core';
 
 import { JwtWorkspaceService } from '@services/jwt-workspace.service';
+import { ToastService } from '@services/toast.service';
 import { IconButtonComponent } from '@shared/ui/icon-button.component';
 
 @Component({
@@ -154,9 +156,20 @@ import { IconButtonComponent } from '@shared/ui/icon-button.component';
           Token decoded successfully. Inspecting locally — no network calls.
         </p>
       } @else {
-        <p class="text-[11.5px] text-text-muted">
-          Tip: press <kbd class="font-mono text-text-secondary">⌘V</kbd> /
-          <kbd class="font-mono text-text-secondary">Ctrl+V</kbd> to paste.
+        <p class="flex items-center gap-1.5 text-[11.5px] text-text-muted">
+          <span>Tip: press</span>
+          <kbd
+            class="text-mono inline-flex items-center gap-0.5 rounded border border-border-subtle bg-surface-2 px-1.5 py-0.5 text-[10px] text-text-secondary"
+          >
+            ⌘ K
+          </kbd>
+          <span>or</span>
+          <kbd
+            class="text-mono inline-flex items-center gap-0.5 rounded border border-border-subtle bg-surface-2 px-1.5 py-0.5 text-[10px] text-text-secondary"
+          >
+            Ctrl K
+          </kbd>
+          <span>to focus the editor.</span>
         </p>
       }
     </div>
@@ -164,9 +177,22 @@ import { IconButtonComponent } from '@shared/ui/icon-button.component';
 })
 export class TokenInputComponent {
   private readonly workspace = inject(JwtWorkspaceService);
+  private readonly toast = inject(ToastService);
   private readonly editorRef = viewChild<ElementRef<HTMLTextAreaElement>>('editor');
   private readonly _justCopied = signal<boolean>(false);
   private copyResetHandle: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    const handler = (event: KeyboardEvent): void => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        this.editorRef()?.nativeElement.focus();
+        this.editorRef()?.nativeElement.select();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('keydown', handler));
+  }
 
   protected readonly rawInput = this.workspace.rawInput;
   protected readonly hasInput = this.workspace.hasInput;
@@ -209,6 +235,7 @@ export class TokenInputComponent {
       this.workspace.setInput(text.trim());
       queueMicrotask(() => this.editorRef()?.nativeElement.focus());
     } catch {
+      this.toast.show('Clipboard access was blocked by the browser.', 'error');
       this.editorRef()?.nativeElement.focus();
     }
   }
@@ -223,9 +250,11 @@ export class TokenInputComponent {
     } catch {
       // Fallback: select the textarea so the user can copy manually.
       this.editorRef()?.nativeElement.select();
+      this.toast.show('Token selected for manual copy.', 'info');
       return;
     }
     this._justCopied.set(true);
+    this.toast.show('Token copied to clipboard');
     if (this.copyResetHandle !== null) {
       clearTimeout(this.copyResetHandle);
     }

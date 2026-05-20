@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 
 import { JwtWorkspaceService } from '@services/jwt-workspace.service';
+import { ToastService } from '@services/toast.service';
 import { CollapsibleSectionComponent } from '@shared/ui/collapsible-section.component';
 import { EmptyPanelComponent } from '@shared/ui/empty-panel.component';
 import { IconButtonComponent } from '@shared/ui/icon-button.component';
@@ -106,6 +107,7 @@ import { safeStringify } from '@utils/json-highlight';
 })
 export class DecodedViewComponent {
   protected readonly workspace = inject(JwtWorkspaceService);
+  private readonly toast = inject(ToastService);
 
   private readonly _copiedSegment = signal<'header' | 'payload' | 'signature' | null>(null);
   protected readonly copiedSegment = this._copiedSegment.asReadonly();
@@ -153,12 +155,18 @@ export class DecodedViewComponent {
     try {
       await navigator.clipboard.writeText(payload);
     } catch {
+      this.toast.show('Could not copy to clipboard.', 'error');
       return;
     }
     this._copiedSegment.set(segment);
+    this.toast.show(`${capitalize(segment)} copied to clipboard`);
     if (this.copyResetHandle !== null) {
       clearTimeout(this.copyResetHandle);
     }
     this.copyResetHandle = setTimeout(() => this._copiedSegment.set(null), 1400);
   }
+}
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }
