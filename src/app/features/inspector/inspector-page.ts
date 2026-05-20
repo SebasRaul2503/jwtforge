@@ -7,6 +7,7 @@ import { PanelHeaderComponent } from '@shared/ui/panel-header.component';
 import { DecodedViewComponent } from './decoded-view.component';
 import { SecurityViewComponent } from './security-view.component';
 import { TimelineViewComponent } from './timeline-view.component';
+import { TokenHistoryComponent } from './token-history.component';
 import { TokenInputComponent } from './token-input.component';
 
 @Component({
@@ -18,6 +19,7 @@ import { TokenInputComponent } from './token-input.component';
     PanelHeaderComponent,
     SecurityViewComponent,
     TimelineViewComponent,
+    TokenHistoryComponent,
     TokenInputComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +37,7 @@ import { TokenInputComponent } from './token-input.component';
           <ng-container slot="badge">INPUT</ng-container>
         </jf-panel-header>
         <jf-token-input />
+        <jf-token-history />
       </article>
 
       <article class="surface-panel flex min-h-[440px] flex-col lg:col-span-5">
