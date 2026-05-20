@@ -41,7 +41,6 @@
     "@angular/forms": "^20.3.0",
     "@angular/platform-browser": "^20.3.0",
     "@angular/router": "^20.3.0",
-    "date-fns": "^4.1.0",
     "jose": "^5.9.6",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
