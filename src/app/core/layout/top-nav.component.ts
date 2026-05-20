@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'jf-top-nav',
   standalone: true,
+  imports: [RouterLink, RouterLinkActive],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header
@@ -35,25 +37,20 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
         <nav class="ml-2 hidden items-center gap-1 md:flex" aria-label="Primary">
           <a
-            class="rounded-md px-2.5 py-1.5 text-[13px] font-medium text-text-secondary hover:bg-surface-3/60 hover:text-text-primary"
-            href="/"
+            routerLink="/"
+            routerLinkActive="bg-surface-3/60 text-text-primary"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="rounded-md px-2.5 py-1.5 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-3/60 hover:text-text-primary"
           >
             Inspector
           </a>
-          <span
-            class="rounded-md px-2.5 py-1.5 text-[13px] font-medium text-text-muted/70"
-            aria-disabled="true"
-            title="Coming soon"
+          <a
+            routerLink="/generator"
+            routerLinkActive="bg-surface-3/60 text-text-primary"
+            class="rounded-md px-2.5 py-1.5 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-3/60 hover:text-text-primary"
           >
             Generator
-          </span>
-          <span
-            class="rounded-md px-2.5 py-1.5 text-[13px] font-medium text-text-muted/70"
-            aria-disabled="true"
-            title="Coming soon"
-          >
-            History
-          </span>
+          </a>
         </nav>
 
         <div class="ml-auto flex items-center gap-2">
