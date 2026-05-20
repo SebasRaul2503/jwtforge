@@ -5,6 +5,7 @@ import { EmptyPanelComponent } from '@shared/ui/empty-panel.component';
 import { PanelHeaderComponent } from '@shared/ui/panel-header.component';
 
 import { DecodedViewComponent } from './decoded-view.component';
+import { SecurityViewComponent } from './security-view.component';
 import { TimelineViewComponent } from './timeline-view.component';
 import { TokenInputComponent } from './token-input.component';
 
@@ -15,6 +16,7 @@ import { TokenInputComponent } from './token-input.component';
     DecodedViewComponent,
     EmptyPanelComponent,
     PanelHeaderComponent,
+    SecurityViewComponent,
     TimelineViewComponent,
     TokenInputComponent,
   ],
@@ -54,9 +56,11 @@ import { TokenInputComponent } from './token-input.component';
         >
           <ng-container slot="badge">ANALYSIS</ng-container>
         </jf-panel-header>
-        <div class="flex flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
-          @if (workspace.timeline()) {
+        <div class="flex flex-1 flex-col gap-5 overflow-y-auto px-5 pb-5">
+          @if (workspace.token()) {
             <jf-timeline-view />
+            <hr class="border-t border-border-subtle/60" />
+            <jf-security-view />
           } @else {
             <div class="flex flex-1 items-center justify-center">
               <jf-empty-panel
