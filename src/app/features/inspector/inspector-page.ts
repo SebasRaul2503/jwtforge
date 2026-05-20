@@ -5,12 +5,19 @@ import { EmptyPanelComponent } from '@shared/ui/empty-panel.component';
 import { PanelHeaderComponent } from '@shared/ui/panel-header.component';
 
 import { DecodedViewComponent } from './decoded-view.component';
+import { TimelineViewComponent } from './timeline-view.component';
 import { TokenInputComponent } from './token-input.component';
 
 @Component({
   selector: 'jf-inspector-page',
   standalone: true,
-  imports: [DecodedViewComponent, EmptyPanelComponent, PanelHeaderComponent, TokenInputComponent],
+  imports: [
+    DecodedViewComponent,
+    EmptyPanelComponent,
+    PanelHeaderComponent,
+    TimelineViewComponent,
+    TokenInputComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -47,12 +54,18 @@ import { TokenInputComponent } from './token-input.component';
         >
           <ng-container slot="badge">ANALYSIS</ng-container>
         </jf-panel-header>
-        <div class="flex flex-1 items-center justify-center px-5 pb-5">
-          <jf-empty-panel
-            icon="shield"
-            title="Awaiting analysis"
-            description="Security checks, weak-algorithm detection, and a token timeline will appear here."
-          />
+        <div class="flex flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
+          @if (workspace.timeline()) {
+            <jf-timeline-view />
+          } @else {
+            <div class="flex flex-1 items-center justify-center">
+              <jf-empty-panel
+                icon="shield"
+                title="Awaiting analysis"
+                description="Security checks, weak-algorithm detection, and a token timeline will appear here."
+              />
+            </div>
+          }
         </div>
       </article>
     </section>

@@ -1,8 +1,10 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 
 import type { JwtToken, SecurityWarning, TimelineData, ValidationResult } from '@models/jwt';
 import { buildTimeline } from '@utils/jwt-timeline';
 import { validateJwt } from '@validators/jwt-validator';
+
+import { ClockService } from './clock.service';
 
 /**
  * Reactive state for the JWT workspace. The component layer reads signals
@@ -11,6 +13,7 @@ import { validateJwt } from '@validators/jwt-validator';
  */
 @Injectable({ providedIn: 'root' })
 export class JwtWorkspaceService {
+  private readonly clock = inject(ClockService);
   private readonly _rawInput = signal<string>('');
 
   /** Raw user-provided token text. */
@@ -42,7 +45,7 @@ export class JwtWorkspaceService {
   /** Timeline data for the current token, or null when unavailable. */
   readonly timeline = computed<TimelineData | null>(() => {
     const token = this.token();
-    return token ? buildTimeline(token.payload) : null;
+    return token ? buildTimeline(token.payload, this.clock.nowSeconds()) : null;
   });
 
   setInput(value: string): void {
